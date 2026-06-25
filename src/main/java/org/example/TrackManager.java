@@ -64,6 +64,10 @@ public class TrackManager {
     public void advanceToNextTrack() {
         File[] files = getTracks();
 
+        if (files.length == 0) {
+            return;
+        }
+
         if (currentTrackNumber == files.length) {
             currentTrackNumber = 1;
         } else {
