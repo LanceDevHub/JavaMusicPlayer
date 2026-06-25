@@ -13,19 +13,17 @@ public class Main {
     static boolean trackChanged = false;
     static AudioTrack currentAudioTrack;
 
-    static Clip createClipForCurrentTrack(Scanner scanner) {
+    static Clip createClipForCurrentTrack(Scanner scanner, TrackManager trackManager) {
         try {
             if (selectTrackManually) {
-                TrackManager.currentTrackNumber = TrackManager.askTrackNumber(scanner);
+                if (!trackManager.selectTrack(scanner)) {
+                    return null;
+                }
             } else {
-                TrackManager.advanceToNextTrack();
+                trackManager.advanceToNextTrack();
             }
 
-            if (TrackManager.currentTrackNumber == TrackManager.INVALID_TRACK_NUMBER) {
-                return null;
-            }
-
-            currentAudioTrack = TrackManager.loadTrack(TrackManager.currentTrackNumber);
+            currentAudioTrack = trackManager.loadCurrentTrack();
 
             if (currentAudioTrack == null) {
                 return null;
@@ -95,17 +93,17 @@ public class Main {
 
 
     static void main() {
+        TrackManager trackManager = new TrackManager();
+
 
         //  Play audio with Java (.wav, .au, .aiff)
         try (Scanner scanner = new Scanner(System.in);){
             String response = "";
-            TrackManager.currentTrackNumber = 1;
 
             // Main loop
-
-            // Select and load a track
+            //Select and load a track
             while (!response.equals("Q")) {
-                Clip clip = createClipForCurrentTrack(scanner);
+                Clip clip = createClipForCurrentTrack(scanner, trackManager);
                 if (clip == null) {
                     continue;
                 }
@@ -119,9 +117,6 @@ public class Main {
             }
 
         }
-
-
-
-        }
     }
+}
 

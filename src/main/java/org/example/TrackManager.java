@@ -7,18 +7,18 @@ import java.io.IOException;
 import java.util.Scanner;
 
 public class TrackManager {
-    static final String FILE_FOLDER = "src/demoTracks";
-    static final int INVALID_TRACK_NUMBER = -1;
-    static int currentTrackNumber;
+    private static final String FILE_FOLDER = "src/demoTracks";
+    private static final int INVALID_TRACK_NUMBER = -1;
+    private int currentTrackNumber = 1;
 
-    static File[] getTracks() {
+    private File[] getTracks() {
         File[] files = new File(FILE_FOLDER).listFiles();
         return files == null ? new File[0] : files;
     }
 
     // get track by id
-    static AudioTrack loadTrack(int trackNumber) throws IOException, UnsupportedAudioFileException {
-        File[] files = TrackManager.getTracks();
+    public AudioTrack loadTrack(int trackNumber) throws IOException, UnsupportedAudioFileException {
+        File[] files = getTracks();
 
         if (files.length == 0) {
             System.out.println("No audio files found.");
@@ -37,8 +37,8 @@ public class TrackManager {
     }
 
     // get track by user-input
-    static int askTrackNumber(Scanner scanner) {
-        File[] files = TrackManager.getTracks();
+    public int askTrackNumber(Scanner scanner) {
+        File[] files = getTracks();
 
         if (files.length == 0) {
             System.out.println("No audio files found.");
@@ -64,7 +64,7 @@ public class TrackManager {
     }
 
 
-    static int getIntInput(Scanner scanner) {
+    private int getIntInput(Scanner scanner) {
 
         while (true) {
 
@@ -81,14 +81,25 @@ public class TrackManager {
         }
     }
 
-    static void advanceToNextTrack() {
-        File[] files = TrackManager.getTracks();
+    public void advanceToNextTrack() {
+        File[] files = getTracks();
 
         if (currentTrackNumber == files.length) {
             currentTrackNumber = 1;
         } else {
             currentTrackNumber++;
         }
+    }
+
+    public boolean selectTrack(Scanner scanner) {
+        currentTrackNumber = askTrackNumber(scanner);
+        return currentTrackNumber != INVALID_TRACK_NUMBER;
+    }
+
+    public AudioTrack loadCurrentTrack()
+            throws IOException, UnsupportedAudioFileException {
+
+        return loadTrack(currentTrackNumber);
     }
 
 
