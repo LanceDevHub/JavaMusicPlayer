@@ -8,14 +8,31 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.Scanner;
 
+
+/**
+ * Controls music playback and user interaction.
+ * Uses a TrackManager to select and load audio tracks.
+ */
 public class MusicPlayer {
+
     private boolean selectTrackManually = true;
+
     private boolean trackChanged = false;
+
+    // Currently loaded track.
     private AudioTrack currentAudioTrack;
+
+    // Responsible for selecting and loading tracks.
     private final TrackManager trackManager = new TrackManager();
 
 
-
+    /**
+     * Loads the selected track from the TrackManager and creates
+     * a Clip that can be used for playback.
+     *
+     * @param scanner used when the user needs to select a track
+     * @return an initialized Clip, or {@code null} if loading failed
+     */
     private Clip createClipForCurrentTrack(Scanner scanner) {
         try {
             if (selectTrackManually) {
@@ -52,6 +69,9 @@ public class MusicPlayer {
         return null;
     }
 
+    /**
+     * Displays the available playback commands.
+     */
     private void printMenu() {
         System.out.println("Current track playing: " + currentAudioTrack.getFileNameShort());
         System.out.println("P = Play");
@@ -63,8 +83,13 @@ public class MusicPlayer {
         System.out.print("Enter your choice: ");
     }
 
-    // returns response for loop
-    private String musicController(Scanner scanner, Clip clip) {
+    /**
+     * Reads a command from the user and executes the
+     * corresponding playback action.
+     *
+     * @return the entered command
+     */
+    private String handlePlayerInput(Scanner scanner, Clip clip) {
 
         trackChanged = false;
         String response;
@@ -94,6 +119,10 @@ public class MusicPlayer {
         return response;
     }
 
+    /**
+     * Starts the music player and processes user input
+     * until the application is terminated.
+     */
     public void run() {
         try (Scanner scanner = new Scanner(System.in)) {
 
@@ -108,7 +137,7 @@ public class MusicPlayer {
                 }
 
                 while (!response.equals("Q")) {
-                    response = musicController(scanner, clip);
+                    response = handlePlayerInput(scanner, clip);
 
                     if (trackChanged) {
                         break;

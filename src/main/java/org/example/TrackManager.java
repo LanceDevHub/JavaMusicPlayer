@@ -6,17 +6,36 @@ import java.io.File;
 import java.io.IOException;
 import java.util.Scanner;
 
+
+/**
+ * Manages available audio tracks and keeps track
+ * of the currently selected track.
+ */
 public class TrackManager {
+    // Folder containing all playable audio files.
     private static final String FILE_FOLDER = "src/demoTracks";
+
     private static final int INVALID_TRACK_NUMBER = -1;
+
+    // Index of the currently selected track.
     private int currentTrackNumber = 1;
 
+
+    /**
+     * Returns all audio files found in the music folder.
+     */
     private File[] getTracks() {
         File[] files = new File(FILE_FOLDER).listFiles();
         return files == null ? new File[0] : files;
     }
 
-    // get track by user-input
+    /**
+     * Displays all available tracks and asks the user
+     * to choose one.
+     *
+     * @return the selected track number or INVALID_TRACK_NUMBER
+     *         if the selection is invalid
+     */
     private int askTrackNumber(Scanner scanner) {
         File[] files = getTracks();
 
@@ -43,7 +62,9 @@ public class TrackManager {
 
     }
 
-
+    /**
+     * Repeatedly prompts until the user enters a valid integer.
+     */
     private int getIntInput(Scanner scanner) {
 
         while (true) {
@@ -61,6 +82,10 @@ public class TrackManager {
         }
     }
 
+    /**
+     * Advances to the next track.
+     * Wraps around to the first track after the last one.
+     */
     public void advanceToNextTrack() {
         File[] files = getTracks();
 
@@ -75,6 +100,10 @@ public class TrackManager {
         }
     }
 
+    /**
+     * Prompts the user to select a track and updates the
+     * current selection if the input is valid.
+     */
     public boolean selectTrack(Scanner scanner) {
         int trackNumber = askTrackNumber(scanner);
 
@@ -86,6 +115,9 @@ public class TrackManager {
         return true;
     }
 
+    /**
+     * Loads and returns the currently selected audio track.
+     */
     public AudioTrack loadCurrentTrack()
             throws IOException, UnsupportedAudioFileException {
 
