@@ -31,14 +31,18 @@ public class Main {
         }
     }
 
+    static File[] getTracks() {
+        File folder = new File(FILEFOLDER);
+        return folder.listFiles();
+    }
+
 
     // get track by user-input
     static int askTrackNumber(Scanner scanner) {
         int choice;
 
         try {
-            File folder = new File(FILEFOLDER);
-            File[] files = folder.listFiles();
+            File[] files = getTracks();
 
             if (files == null || files.length == 0) {
                 System.out.println("No audio files found.");
@@ -73,8 +77,7 @@ public class Main {
         AudioTrack audioTrack;
 
         try {
-            File folder = new File(FILEFOLDER);
-            File[] files = folder.listFiles();
+            File[] files = getTracks();
 
             if (files == null || files.length == 0) {
                 System.out.println("No audio files found.");
@@ -100,10 +103,11 @@ public class Main {
     }
 
     static void advanceToNextTrack() {
-        File folder = new File(FILEFOLDER);
-        File[] files = folder.listFiles();
+        File[] files = getTracks();
 
-        assert files != null;
+        if (files == null) {
+            return;
+        }
 
         if (currentTrack == files.length) {
             currentTrack = 1;
