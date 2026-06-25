@@ -69,6 +69,51 @@ public class Main {
         }
     }
 
+    static AudioTrack getAudioTrack(int choice) {
+        AudioTrack audioTrack;
+
+        try {
+            File folder = new File(FILEFOLDER);
+            File[] files = folder.listFiles();
+
+            if (files == null || files.length == 0) {
+                System.out.println("No audio files found.");
+                return null;
+            }
+
+            if (choice < 1 || choice > files.length) {
+                System.out.println("Invalid selection.");
+                return null;
+            }
+
+            audioTrack = new AudioTrack(
+                    files[choice - 1],
+                    AudioSystem.getAudioInputStream(files[choice - 1]),
+                    choice);
+
+            return audioTrack;
+
+        } catch (Exception e) {
+            System.out.println("Something went wrong: " + e.getMessage());
+            return null;
+        }
+    }
+
+    static int nextTrack(int currentTrack) {
+        File folder = new File(FILEFOLDER);
+        File[] files = folder.listFiles();
+
+        assert files != null;
+
+        if (currentTrack == files.length) {
+            return 1;
+        }
+
+        return currentTrack + 1;
+
+
+    }
+
 
     static void main() {
 
@@ -76,54 +121,84 @@ public class Main {
 
         // AudioInputStream audioStream = null;
         // Search for files
+        Scanner scanner = new Scanner(System.in);
+        boolean selectByInput = true;
+        int currentTrack = 1;
+        AudioTrack audioTrack = null;
+        String response = "";
 
+        while (!response.equals("Q")) {
 
-
-        try (Scanner scanner = new Scanner(System.in);
-             AudioTrack audioTrack = getAudioTrack(scanner)
-        )
-        {
-            if (audioTrack == null) {
-                System.out.println("No track selected.");
-                return;
-            }
-            AudioInputStream audioStream = audioTrack.getStream();
-            String trackName = audioTrack.getFileName().substring(0, audioTrack.getFileName().length() - 4);
-            int currentTrack = audioTrack.getTrackNumber();
-
-            Clip clip = AudioSystem.getClip();
-            clip.open(audioStream);
-            System.out.println("No problems detected");
-
-            String response = "";
-
-            while (!response.equals("Q")) {
-                System.out.println("Current track playing: " + trackName);
-                System.out.println("P = Play");
-                System.out.println("S = Stop");
-                System.out.println("R = Reset");
-                System.out.println("Q = Quit");
-                System.out.print("Enter your choice: ");
-                response = scanner.next().toUpperCase();
-
-                switch (response) {
-                    case "P" -> clip.start();
-                    case "S" -> clip.stop();
-                    case "R" -> clip.setMicrosecondPosition(0);
-                    case "Q" -> clip.close();
-                    default -> System.out.println("Invalid choice!");
+            try {
+                if (selectByInput) {
+                    audioTrack = getAudioTrack(scanner);
+                    currentTrack = audioTrack.getTrackNumber();
+                } else {
+                    currentTrack = nextTrack(currentTrack);
+                    audioTrack = getAudioTrack(currentTrack);
                 }
+
+                if (audioTrack == null) {
+                    System.out.println("No track selected.");
+                    return;
+                }
+                AudioInputStream audioStream = audioTrack.getStream();
+                String trackName = audioTrack.getFileName().substring(0, audioTrack.getFileName().length() - 4);
+
+
+                Clip clip = AudioSystem.getClip();
+                clip.open(audioStream);
+                System.out.println("No problems detected");
+
+
+
+                while (!response.equals("Q")) {
+                    System.out.println("Current track playing: " + trackName);
+                    System.out.println("P = Play");
+                    System.out.println("S = Stop");
+                    System.out.println("R = Reset");
+                    System.out.println("Q = Quit");
+                    System.out.println("N = Next");
+                    System.out.println("Select = Select new Track");
+                    System.out.print("Enter your choice: ");
+                    response = scanner.next().toUpperCase();
+
+                    switch (response) {
+                        case "P" -> clip.start();
+                        case "S" -> clip.stop();
+                        case "R" -> clip.setMicrosecondPosition(0);
+                        case "Q" -> clip.close();
+                        case "N" -> {
+                            clip.close();
+                            selectByInput = false;
+                        }
+                        case "SELECT" -> {
+                            clip.close();
+                            selectByInput = true;
+                        }
+                        default -> System.out.println("Invalid choice!");
+                    }
+
+                    if (response.equals("N") || response.equals("SELECT")) {
+                        break;
+                    }
+
+                }
+
+            } catch (FileNotFoundException e) {
+                System.out.println("Could not locate file: " + e);
+            } catch (IOException e) {
+                System.out.println("Something went wrong: " + e);
+            } catch (LineUnavailableException e) {
+                System.out.println("Unable to access audio resource: " + e);
+            } finally {
+                System.out.println("Bye!");
             }
 
-        } catch (FileNotFoundException e) {
-            System.out.println("Could not locate file: " + e);
-        } catch (IOException e) {
-            System.out.println("Something went wrong: " + e);
-        } catch (LineUnavailableException e) {
-            System.out.println("Unable to access audio resource: " + e);
-        } finally {
-            System.out.println("Bye!");
+
         }
+
+
 
 
     }
