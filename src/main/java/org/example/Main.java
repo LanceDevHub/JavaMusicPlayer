@@ -33,9 +33,8 @@ public class Main {
 
 
     // get track by user-input
-    static AudioTrack getAudioTrack(Scanner scanner) {
+    static int askTrackNumber(Scanner scanner) {
         int choice;
-        AudioTrack audioTrack;
 
         try {
             File folder = new File(FILEFOLDER);
@@ -43,11 +42,10 @@ public class Main {
 
             if (files == null || files.length == 0) {
                 System.out.println("No audio files found.");
-                return null;
+                return -1;
             }
 
             System.out.println("=========== AVAILABLE TRACKS ===========");
-
             for (int i = 0; i < files.length; i++) {
                 System.out.println((i + 1) + ") " + files[i].getName());
             }
@@ -58,24 +56,20 @@ public class Main {
 
             if (choice < 1 || choice > files.length) {
                 System.out.println("Invalid selection.");
-                return null;
+                return -1;
+
             }
+            return choice;
 
-            audioTrack = new AudioTrack(
-                    files[choice - 1],
-                    AudioSystem.getAudioInputStream(files[choice - 1]),
-                    choice);
-
-            return audioTrack;
 
         } catch (Exception e) {
             System.out.println("Something went wrong: " + e.getMessage());
-            return null;
+            return -1;
         }
     }
 
     // get track by id
-    static AudioTrack getAudioTrack(int choice) {
+    static AudioTrack loadTrack(int trackNumber) {
         AudioTrack audioTrack;
 
         try {
@@ -87,15 +81,15 @@ public class Main {
                 return null;
             }
 
-            if (choice < 1 || choice > files.length) {
+            if (trackNumber < 1 || trackNumber > files.length) {
                 System.out.println("Invalid selection.");
                 return null;
             }
 
             audioTrack = new AudioTrack(
-                    files[choice - 1],
-                    AudioSystem.getAudioInputStream(files[choice - 1]),
-                    choice);
+                    files[trackNumber - 1],
+                    AudioSystem.getAudioInputStream(files[trackNumber - 1]),
+                    trackNumber);
 
             return audioTrack;
 
@@ -105,7 +99,7 @@ public class Main {
         }
     }
 
-    static void nextTrackID() {
+    static void advanceToNextTrack() {
         File folder = new File(FILEFOLDER);
         File[] files = folder.listFiles();
 
@@ -123,16 +117,20 @@ public class Main {
 
         try {
             if (selectByInput) {
-                audioTrack = getAudioTrack(scanner);
-                assert audioTrack != null;
-                currentTrack = audioTrack.getTrackNumber();
+                currentTrack = askTrackNumber(scanner);
             } else {
-                nextTrackID();
-                audioTrack = getAudioTrack(currentTrack);
+                advanceToNextTrack();
             }
 
+            if (currentTrack == -1) {
+                return null;
+            }
 
-            assert audioTrack != null;
+            audioTrack = loadTrack(currentTrack);
+
+            if (audioTrack == null) {
+                return null;
+            }
             AudioInputStream audioStream = audioTrack.getStream();
 
             trackName = audioTrack.getFileNameShort();
@@ -213,6 +211,9 @@ public class Main {
         // Main loop
         while (!response.equals("Q")) {
             clip = openMusicClip(scanner);
+            if (clip == null) {
+                continue;
+            }
                 while (!response.equals("Q")) {
                     response = musicController(scanner, clip);
                     System.out.println(response);
