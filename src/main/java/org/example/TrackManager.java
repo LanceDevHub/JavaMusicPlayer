@@ -16,28 +16,8 @@ public class TrackManager {
         return files == null ? new File[0] : files;
     }
 
-    // get track by id
-    public AudioTrack loadTrack(int trackNumber) throws IOException, UnsupportedAudioFileException {
-        File[] files = getTracks();
-
-        if (files.length == 0) {
-            System.out.println("No audio files found.");
-            return null;
-        }
-
-        if (trackNumber < 1 || trackNumber > files.length) {
-            System.out.println("Invalid selection.");
-            return null;
-        }
-
-        return new AudioTrack(
-                files[trackNumber - 1],
-                AudioSystem.getAudioInputStream(files[trackNumber - 1]),
-                trackNumber);
-    }
-
     // get track by user-input
-    public int askTrackNumber(Scanner scanner) {
+    private int askTrackNumber(Scanner scanner) {
         File[] files = getTracks();
 
         if (files.length == 0) {
@@ -92,14 +72,35 @@ public class TrackManager {
     }
 
     public boolean selectTrack(Scanner scanner) {
-        currentTrackNumber = askTrackNumber(scanner);
-        return currentTrackNumber != INVALID_TRACK_NUMBER;
+        int trackNumber = askTrackNumber(scanner);
+
+        if (trackNumber == INVALID_TRACK_NUMBER) {
+            return false;
+        }
+
+        currentTrackNumber = trackNumber;
+        return true;
     }
 
     public AudioTrack loadCurrentTrack()
             throws IOException, UnsupportedAudioFileException {
 
-        return loadTrack(currentTrackNumber);
+        File[] files = getTracks();
+
+        if (files.length == 0) {
+            System.out.println("No audio files found.");
+            return null;
+        }
+
+        if (currentTrackNumber < 1 || currentTrackNumber > files.length) {
+            System.out.println("Invalid selection.");
+            return null;
+        }
+
+        return new AudioTrack(
+                files[currentTrackNumber - 1],
+                AudioSystem.getAudioInputStream(files[currentTrackNumber - 1]),
+                currentTrackNumber);
     }
 
 
