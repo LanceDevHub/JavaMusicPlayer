@@ -12,6 +12,7 @@ public class Main {
     static int currentTrack;
     static boolean selectByInput = true;
     static boolean changeTrack = false;
+    static String trackName;
 
     static int getIntInput(Scanner scanner) {
 
@@ -117,8 +118,44 @@ public class Main {
         }
     }
 
+    static Clip openMusicClip(Scanner scanner) {
+        AudioTrack audioTrack = null;
+
+        try {
+            if (selectByInput) {
+                audioTrack = getAudioTrack(scanner);
+                assert audioTrack != null;
+                currentTrack = audioTrack.getTrackNumber();
+            } else {
+                nextTrackID();
+                audioTrack = getAudioTrack(currentTrack);
+            }
+
+
+            assert audioTrack != null;
+            AudioInputStream audioStream = audioTrack.getStream();
+
+            trackName = audioTrack.getFileNameShort();
+
+
+            Clip clip = AudioSystem.getClip();
+            clip.open(audioStream);
+            System.out.println("No problems detected");
+
+            return clip;
+        } catch (FileNotFoundException e) {
+            System.out.println("Could not locate file: " + e);
+        } catch (IOException e) {
+            System.out.println("Something went wrong: " + e);
+        } catch (LineUnavailableException e) {
+            System.out.println("Unable to access audio resource: " + e);
+        }
+        return null;
+    }
+
     // returns response for loop
-    static String musicController(String trackName, Clip clip, Scanner scanner) {
+    static String musicController(Scanner scanner, Clip clip) {
+
         changeTrack = false;
         String response;
 
@@ -136,7 +173,10 @@ public class Main {
             case "P" -> clip.start();
             case "S" -> clip.stop();
             case "R" -> clip.setMicrosecondPosition(0);
-            case "Q" -> clip.close();
+            case "Q" -> {
+                scanner.close();
+                clip.close();
+            }
             case "N" -> {
                 clip.close();
                 selectByInput = false;
@@ -153,6 +193,8 @@ public class Main {
         }
 
         return response;
+
+
     }
 
 
@@ -163,60 +205,21 @@ public class Main {
         // AudioInputStream audioStream = null;
         // Search for files
         Scanner scanner = new Scanner(System.in);
-        AudioTrack audioTrack = null;
         String response = "";
         currentTrack = 1;
+        Clip clip;
 
 
         // Main loop
         while (!response.equals("Q")) {
-
-            try {
-                if (selectByInput) {
-                    audioTrack = getAudioTrack(scanner);
-                    currentTrack = audioTrack.getTrackNumber();
-                } else {
-                    nextTrackID();
-                    audioTrack = getAudioTrack(currentTrack);
-                }
-
-                if (audioTrack == null) {
-                    System.out.println("No track selected.");
-                    return;
-                }
-
-                AudioInputStream audioStream = audioTrack.getStream();
-
-                String trackName = audioTrack.getFileNameShort();
-
-
-                Clip clip = AudioSystem.getClip();
-                clip.open(audioStream);
-                System.out.println("No problems detected");
-
-
-
+            clip = openMusicClip(scanner);
                 while (!response.equals("Q")) {
-                    response = musicController(trackName, clip, scanner);
+                    response = musicController(scanner, clip);
+                    System.out.println(response);
                     if (changeTrack)
                         break;
                 }
-
-            } catch (FileNotFoundException e) {
-                System.out.println("Could not locate file: " + e);
-            } catch (IOException e) {
-                System.out.println("Something went wrong: " + e);
-            } catch (LineUnavailableException e) {
-                System.out.println("Unable to access audio resource: " + e);
-            } finally {
-                System.out.println("Bye!");
             }
-
-
         }
-
-
-
-
     }
-}
+
