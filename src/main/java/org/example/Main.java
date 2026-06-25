@@ -33,7 +33,13 @@ public class Main {
 
     static File[] getTracks() {
         File folder = new File(FILEFOLDER);
-        return folder.listFiles();
+        File[] files = folder.listFiles();
+
+        if (files == null) {
+            return new File[0];
+        }
+
+        return files;
     }
 
 
@@ -41,73 +47,58 @@ public class Main {
     static int askTrackNumber(Scanner scanner) {
         int choice;
 
-        try {
-            File[] files = getTracks();
+        File[] files = getTracks();
 
-            if (files == null || files.length == 0) {
-                System.out.println("No audio files found.");
-                return -1;
-            }
-
-            System.out.println("=========== AVAILABLE TRACKS ===========");
-            for (int i = 0; i < files.length; i++) {
-                System.out.println((i + 1) + ") " + files[i].getName());
-            }
-
-            System.out.print("Select track [1-" + files.length + "]: ");
-
-            choice = getIntInput(scanner);
-
-            if (choice < 1 || choice > files.length) {
-                System.out.println("Invalid selection.");
-                return -1;
-
-            }
-            return choice;
-
-
-        } catch (Exception e) {
-            System.out.println("Something went wrong: " + e.getMessage());
+        if (files.length == 0) {
+            System.out.println("No audio files found.");
             return -1;
         }
+
+        System.out.println("=========== AVAILABLE TRACKS ===========");
+        for (int i = 0; i < files.length; i++) {
+            System.out.println((i + 1) + ") " + files[i].getName());
+        }
+
+        System.out.print("Select track [1-" + files.length + "]: ");
+
+        choice = getIntInput(scanner);
+
+        if (choice < 1 || choice > files.length) {
+            System.out.println("Invalid selection.");
+            return -1;
+
+        }
+        return choice;
+
     }
 
     // get track by id
-    static AudioTrack loadTrack(int trackNumber) {
+    static AudioTrack loadTrack(int trackNumber) throws IOException, UnsupportedAudioFileException{
         AudioTrack audioTrack;
+        File[] files = getTracks();
 
-        try {
-            File[] files = getTracks();
-
-            if (files == null || files.length == 0) {
-                System.out.println("No audio files found.");
-                return null;
-            }
-
-            if (trackNumber < 1 || trackNumber > files.length) {
-                System.out.println("Invalid selection.");
-                return null;
-            }
-
-            audioTrack = new AudioTrack(
-                    files[trackNumber - 1],
-                    AudioSystem.getAudioInputStream(files[trackNumber - 1]),
-                    trackNumber);
-
-            return audioTrack;
-
-        } catch (Exception e) {
-            System.out.println("Something went wrong: " + e.getMessage());
+        if (files.length == 0) {
+            System.out.println("No audio files found.");
             return null;
         }
+
+        if (trackNumber < 1 || trackNumber > files.length) {
+            System.out.println("Invalid selection.");
+            return null;
+        }
+
+        audioTrack = new AudioTrack(
+                files[trackNumber - 1],
+                AudioSystem.getAudioInputStream(files[trackNumber - 1]),
+                trackNumber);
+
+        return audioTrack;
+
+
     }
 
     static void advanceToNextTrack() {
         File[] files = getTracks();
-
-        if (files == null) {
-            return;
-        }
 
         if (currentTrack == files.length) {
             currentTrack = 1;
@@ -117,7 +108,7 @@ public class Main {
     }
 
     static Clip openMusicClip(Scanner scanner) {
-        AudioTrack audioTrack = null;
+
 
         try {
             if (selectByInput) {
@@ -130,7 +121,7 @@ public class Main {
                 return null;
             }
 
-            audioTrack = loadTrack(currentTrack);
+            AudioTrack audioTrack = loadTrack(currentTrack);
 
             if (audioTrack == null) {
                 return null;
@@ -146,11 +137,16 @@ public class Main {
 
             return clip;
         } catch (FileNotFoundException e) {
-            System.out.println("Could not locate file: " + e);
-        } catch (IOException e) {
-            System.out.println("Something went wrong: " + e);
-        } catch (LineUnavailableException e) {
-            System.out.println("Unable to access audio resource: " + e);
+            System.out.println("The selected audio file could not be found.");
+        }
+        catch (UnsupportedAudioFileException e) {
+            System.out.println("The selected file is not a supported audio format.");
+        }
+        catch (LineUnavailableException e) {
+            System.out.println("The audio device is currently unavailable.");
+        }
+        catch (IOException e) {
+            System.out.println("An error occurred while reading the audio file.");
         }
         return null;
     }
