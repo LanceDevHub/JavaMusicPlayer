@@ -58,7 +58,8 @@ public class Main {
 
             audioTrack = new AudioTrack(
                     files[choice - 1],
-                    AudioSystem.getAudioInputStream(files[choice - 1]));
+                    AudioSystem.getAudioInputStream(files[choice - 1]),
+                    choice);
 
             return audioTrack;
 
@@ -73,18 +74,22 @@ public class Main {
 
         //  Play audio with Java (.wav, .au, .aiff)
 
-
-
-        AudioInputStream audioStream = null;
+        // AudioInputStream audioStream = null;
         // Search for files
 
 
 
-        try (Scanner scanner = new Scanner(System.in))
+        try (Scanner scanner = new Scanner(System.in);
+             AudioTrack audioTrack = getAudioTrack(scanner)
+        )
         {
-            AudioTrack audioTrack = getAudioTrack(scanner);
-            audioStream = audioTrack.getStream();
-            String trackName = audioTrack.getFileName();
+            if (audioTrack == null) {
+                System.out.println("No track selected.");
+                return;
+            }
+            AudioInputStream audioStream = audioTrack.getStream();
+            String trackName = audioTrack.getFileName().substring(0, audioTrack.getFileName().length() - 4);
+            int currentTrack = audioTrack.getTrackNumber();
 
             Clip clip = AudioSystem.getClip();
             clip.open(audioStream);
@@ -117,7 +122,6 @@ public class Main {
         } catch (LineUnavailableException e) {
             System.out.println("Unable to access audio resource: " + e);
         } finally {
-            // audioStream.close();
             System.out.println("Bye!");
         }
 
