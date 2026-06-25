@@ -87,16 +87,6 @@ public class TrackManager {
 
         File[] files = getTracks();
 
-        if (files.length == 0) {
-            System.out.println("No audio files found.");
-            return null;
-        }
-
-        if (currentTrackNumber < 1 || currentTrackNumber > files.length) {
-            System.out.println("Invalid selection.");
-            return null;
-        }
-
         return new AudioTrack(
                 files[currentTrackNumber - 1],
                 AudioSystem.getAudioInputStream(files[currentTrackNumber - 1]),
