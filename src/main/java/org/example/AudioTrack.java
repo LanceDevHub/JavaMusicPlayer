@@ -28,6 +28,11 @@ public class AudioTrack implements AutoCloseable {
         return this.file.getName();
     }
 
+    // getting track name without .wav
+    public String getFileNameShort() {
+        return this.file.getName().substring(0, this.file.getName().length() - 4);
+    }
+
     public int getTrackNumber() {return this.trackNumber; }
 
     @Override

@@ -9,6 +9,9 @@ import java.util.Scanner;
 
 public class Main {
     static final String FILEFOLDER = "src/demoTracks";
+    static int currentTrack;
+    static boolean selectByInput = true;
+    static boolean changeTrack = false;
 
     static int getIntInput(Scanner scanner) {
 
@@ -28,6 +31,7 @@ public class Main {
     }
 
 
+    // get track by user-input
     static AudioTrack getAudioTrack(Scanner scanner) {
         int choice;
         AudioTrack audioTrack;
@@ -69,6 +73,7 @@ public class Main {
         }
     }
 
+    // get track by id
     static AudioTrack getAudioTrack(int choice) {
         AudioTrack audioTrack;
 
@@ -99,19 +104,55 @@ public class Main {
         }
     }
 
-    static int nextTrack(int currentTrack) {
+    static void nextTrackID() {
         File folder = new File(FILEFOLDER);
         File[] files = folder.listFiles();
 
         assert files != null;
 
         if (currentTrack == files.length) {
-            return 1;
+            currentTrack = 1;
+        } else {
+            currentTrack++;
+        }
+    }
+
+    // returns response for loop
+    static String musicController(String trackName, Clip clip, Scanner scanner) {
+        changeTrack = false;
+        String response;
+
+        System.out.println("Current track playing: " + trackName);
+        System.out.println("P = Play");
+        System.out.println("S = Stop");
+        System.out.println("R = Reset");
+        System.out.println("Q = Quit");
+        System.out.println("N = Next");
+        System.out.println("Select = Select new Track");
+        System.out.print("Enter your choice: ");
+        response = scanner.next().toUpperCase();
+
+        switch (response) {
+            case "P" -> clip.start();
+            case "S" -> clip.stop();
+            case "R" -> clip.setMicrosecondPosition(0);
+            case "Q" -> clip.close();
+            case "N" -> {
+                clip.close();
+                selectByInput = false;
+            }
+            case "SELECT" -> {
+                clip.close();
+                selectByInput = true;
+            }
+            default -> System.out.println("Invalid choice!");
         }
 
-        return currentTrack + 1;
+        if (response.equals("N") || response.equals("SELECT")) {
+            changeTrack = true;
+        }
 
-
+        return response;
     }
 
 
@@ -122,11 +163,12 @@ public class Main {
         // AudioInputStream audioStream = null;
         // Search for files
         Scanner scanner = new Scanner(System.in);
-        boolean selectByInput = true;
-        int currentTrack = 1;
         AudioTrack audioTrack = null;
         String response = "";
+        currentTrack = 1;
 
+
+        // Main loop
         while (!response.equals("Q")) {
 
             try {
@@ -134,7 +176,7 @@ public class Main {
                     audioTrack = getAudioTrack(scanner);
                     currentTrack = audioTrack.getTrackNumber();
                 } else {
-                    currentTrack = nextTrack(currentTrack);
+                    nextTrackID();
                     audioTrack = getAudioTrack(currentTrack);
                 }
 
@@ -142,8 +184,10 @@ public class Main {
                     System.out.println("No track selected.");
                     return;
                 }
+
                 AudioInputStream audioStream = audioTrack.getStream();
-                String trackName = audioTrack.getFileName().substring(0, audioTrack.getFileName().length() - 4);
+
+                String trackName = audioTrack.getFileNameShort();
 
 
                 Clip clip = AudioSystem.getClip();
@@ -153,36 +197,9 @@ public class Main {
 
 
                 while (!response.equals("Q")) {
-                    System.out.println("Current track playing: " + trackName);
-                    System.out.println("P = Play");
-                    System.out.println("S = Stop");
-                    System.out.println("R = Reset");
-                    System.out.println("Q = Quit");
-                    System.out.println("N = Next");
-                    System.out.println("Select = Select new Track");
-                    System.out.print("Enter your choice: ");
-                    response = scanner.next().toUpperCase();
-
-                    switch (response) {
-                        case "P" -> clip.start();
-                        case "S" -> clip.stop();
-                        case "R" -> clip.setMicrosecondPosition(0);
-                        case "Q" -> clip.close();
-                        case "N" -> {
-                            clip.close();
-                            selectByInput = false;
-                        }
-                        case "SELECT" -> {
-                            clip.close();
-                            selectByInput = true;
-                        }
-                        default -> System.out.println("Invalid choice!");
-                    }
-
-                    if (response.equals("N") || response.equals("SELECT")) {
+                    response = musicController(trackName, clip, scanner);
+                    if (changeTrack)
                         break;
-                    }
-
                 }
 
             } catch (FileNotFoundException e) {
